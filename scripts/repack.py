@@ -1,89 +1,109 @@
-import zipfile, os, sys
+#!/usr/bin/env python3
+"""把 web 资源替换进基础 APK，并可选删除不需要的条目。
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-SRC_APK = os.path.join(BASE, '..', '..', 'christmas-tree-apk', 'gesture-christmas-tree.apk')
-NEW_HTML = os.path.join(BASE, 'stage', 'assets', 'public', 'index.html')
-OUT_APK = os.path.join(BASE, 'unsigned.apk')
+用法：
+    python scripts/repack.py --base path/to/base.apk \
+                             --stage path/to/stage \
+                             --out build/unsigned.apk
 
-DROP = {
-    'META-INF/ANDROIDD.RSA',
-    'META-INF/ANDROIDD.SF',
+stage 目录结构与 APK 内部路径一致：
+    stage/assets/public/index.html  ->  APK 里的 assets/public/index.html
+同名条目会被覆盖，stage 里独有的条目会被追加。
+
+本工具只做「替换 web 资源」这一步；对齐与签名请用 Android build-tools：
+    zipalign -f -p 4 unsigned.apk aligned.apk
+    apksigner sign --ks release.jks --out signed.apk aligned.apk
+"""
+import argparse
+import os
+import sys
+import zipfile
+
+# 旧签名三件套，重签前必须移除
+SIGNATURE_ENTRIES = {
     'META-INF/MANIFEST.MF',
-    'assets/public/vendor/mediapipe/vision_wasm_module_internal.js',
-    'assets/public/vendor/mediapipe/vision_wasm_module_internal.wasm',
-    'assets/public/vendor/mediapipe/vision_wasm_nosimd_internal.js',
-    'assets/public/vendor/mediapipe/vision_wasm_nosimd_internal.wasm',
-    'assets/public/vendor/three-addons/postprocessing/EffectComposer.js',
-    'assets/public/vendor/three-addons/postprocessing/MaskPass.js',
-    'assets/public/vendor/three-addons/postprocessing/Pass.js',
-    'assets/public/vendor/three-addons/postprocessing/RenderPass.js',
-    'assets/public/vendor/three-addons/postprocessing/ShaderPass.js',
-    'assets/public/vendor/three-addons/postprocessing/UnrealBloomPass.js',
-    'assets/public/vendor/three-addons/shaders/CopyShader.js',
-    'assets/public/vendor/three-addons/shaders/LuminosityHighPassShader.js',
 }
-STAGE = os.path.join(BASE, 'stage')
 
-# stage/ 下的所有文件都作为覆盖源：既替换已存在的条目，也新增原包里没有的文件
-# （例如 Rust/C 内核产出的 assets/public/vendor/particle-kernel.wasm）
-overrides = {}
-for root, _dirs, files in os.walk(STAGE):
-    for name in files:
-        full = os.path.join(root, name)
-        arc = os.path.relpath(full, STAGE).replace(os.sep, '/')
-        overrides[arc] = full
+def is_signature_block(name):
+    if name in SIGNATURE_ENTRIES:
+        return True
+    upper = name.upper()
+    return upper.startswith('META-INF/') and (
+        upper.endswith('.RSA') or upper.endswith('.SF') or upper.endswith('.DSA')
+    )
 
-def read_override(arc):
-    with open(overrides[arc], 'rb') as f:
-        return f.read()
+def collect_stage(stage_dir):
+    overrides = {}
+    for root, _dirs, files in os.walk(stage_dir):
+        for name in files:
+            full = os.path.join(root, name)
+            arc = os.path.relpath(full, stage_dir).replace(os.sep, '/')
+            overrides[arc] = full
+    return overrides
 
-new_html = read_override('assets/public/index.html')
+def main():
+    ap = argparse.ArgumentParser(description='把 web 资源替换进基础 APK')
+    ap.add_argument('--base', required=True, help='基础 APK')
+    ap.add_argument('--stage', required=True, help='覆盖源目录，结构与 APK 内部一致')
+    ap.add_argument('--out', required=True, help='输出 APK')
+    ap.add_argument('--drop', action='append', default=[],
+                    help='额外要删除的 APK 内路径，可重复指定')
+    args = ap.parse_args()
 
-zin = zipfile.ZipFile(SRC_APK)
-if os.path.exists(OUT_APK):
-    os.remove(OUT_APK)
+    if not os.path.isfile(args.base):
+        sys.exit('基础 APK 不存在: ' + args.base)
+    if not os.path.isdir(args.stage):
+        sys.exit('stage 目录不存在: ' + args.stage)
 
-written = 0
-replaced = 0
-with zipfile.ZipFile(OUT_APK, 'w', zipfile.ZIP_DEFLATED) as zo:
-    for i in zin.infolist():
-        if i.filename in DROP:
-            continue
-        if i.filename in overrides:
-            data = read_override(i.filename)
-            replaced += 1
-        else:
-            data = zin.read(i.filename)
-        ni = zipfile.ZipInfo(i.filename, date_time=i.date_time)
-        ni.compress_type = i.compress_type
-        ni.external_attr = i.external_attr
-        zo.writestr(ni, data)
-        written += 1
+    overrides = collect_stage(args.stage)
+    extra_drop = set(args.drop)
 
-# 追加原包中不存在的新文件（例如内核 wasm）
-existing = set(zin.namelist())
-added = 0
-with zipfile.ZipFile(OUT_APK, 'a', zipfile.ZIP_DEFLATED) as zo:
-    for arc, full in sorted(overrides.items()):
-        if arc in existing or arc in DROP:
-            continue
-        data = read_override(arc)
-        ni = zipfile.ZipInfo(arc, date_time=(2026, 12, 11, 0, 0, 0))
-        ni.compress_type = zipfile.ZIP_DEFLATED
-        ni.external_attr = 0o644 << 16
-        zo.writestr(ni, data)
-        added += 1
-        print('added:', arc, len(data), 'bytes')
+    with zipfile.ZipFile(args.base) as zin:
+        existing = set(zin.namelist())
+        dropped = 0
+        replaced = 0
+        written = 0
 
-print('entries written:', written, 'replaced:', replaced, 'added:', added)
-print('size:', os.path.getsize(OUT_APK))
+        if os.path.exists(args.out):
+            os.remove(args.out)
 
-check = zipfile.ZipFile(OUT_APK)
-payload = check.read('assets/public/index.html')
-print('html bytes in apk:', len(payload), 'match:', payload == new_html)
-try:
-    kern = check.read('assets/public/vendor/particle-kernel.wasm')
-    print('kernel wasm in apk:', len(kern), 'bytes, magic:', kern[:4])
-except KeyError:
-    print('kernel wasm MISSING')
-print('residue check: busuanzi=', b'busuanzi' in payload, 'header_blocks=', payload.count(b'@Project: Grand Luxury'))
+        with zipfile.ZipFile(args.out, 'w', zipfile.ZIP_DEFLATED) as zout:
+            for item in zin.infolist():
+                name = item.filename
+                if is_signature_block(name) or name in extra_drop:
+                    dropped += 1
+                    continue
+                if name in overrides:
+                    with open(overrides[name], 'rb') as f:
+                        data = f.read()
+                    replaced += 1
+                else:
+                    data = zin.read(name)
+
+                ni = zipfile.ZipInfo(name, date_time=item.date_time)
+                # 必须沿用原始压缩方式：resources.arsc 等条目要求 STORED
+                ni.compress_type = item.compress_type
+                ni.external_attr = item.external_attr
+                zout.writestr(ni, data)
+                written += 1
+
+        # 追加原包中不存在的新文件
+        added = 0
+        with zipfile.ZipFile(args.out, 'a', zipfile.ZIP_DEFLATED) as zout:
+            for arc, full in sorted(overrides.items()):
+                if arc in existing or arc in extra_drop or is_signature_block(arc):
+                    continue
+                with open(full, 'rb') as f:
+                    data = f.read()
+                ni = zipfile.ZipInfo(arc, date_time=(2026, 1, 1, 0, 0, 0))
+                ni.compress_type = zipfile.ZIP_DEFLATED
+                ni.external_attr = 0o644 << 16
+                zout.writestr(ni, data)
+                added += 1
+                print('  新增:', arc, len(data), 'bytes')
+
+    print(f'完成：写入 {written} 条，覆盖 {replaced} 条，新增 {added} 条，删除 {dropped} 条')
+    print('输出:', args.out, os.path.getsize(args.out), 'bytes')
+
+if __name__ == '__main__':
+    main()
