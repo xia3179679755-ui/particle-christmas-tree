@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>粒子圣诞树 · Particle Christmas Tree</title>
+<meta name="description" content="3D 粒子圣诞树 · WebGL2 + C/WASM 内核 + 手势控制">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#05080f;color:#c8daf0;
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-height:100%;padding:32px 20px;text-align:center;gap:26px;
+    background:radial-gradient(circle at 50% 0%,#12263a 0%,#05080f 58%)}
+  .tree{font-size:64px;line-height:1;filter:drop-shadow(0 0 28px rgba(255,215,120,.45))}
+  h1{font-size:clamp(22px,5vw,34px);font-weight:600;letter-spacing:.06em;
+    background:linear-gradient(180deg,#fff,#eebb66);-webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;background-clip:text}
+  p.sub{font-size:14px;line-height:1.8;color:rgba(200,218,240,.62);max-width:520px}
+  .cta{display:inline-flex;align-items:center;gap:10px;padding:15px 34px;
+    border:1px solid rgba(212,175,55,.7);border-radius:999px;
+    background:rgba(212,175,55,.1);color:#fceea7;text-decoration:none;
+    font-size:16px;letter-spacing:.08em;transition:all .25s ease}
+  .cta:hover{background:rgba(212,175,55,.22);box-shadow:0 0 32px rgba(212,175,55,.32);
+    transform:translateY(-2px)}
+  .cta:active{transform:translateY(0)}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px}
+  .tag{font-size:11px;padding:5px 12px;border-radius:999px;
+    border:1px solid rgba(120,160,200,.2);color:rgba(160,190,220,.7);
+    background:rgba(120,160,200,.05)}
+  .note{font-size:12px;color:rgba(160,190,220,.4);line-height:1.7;max-width:460px}
+  a.plain{color:rgba(252,238,167,.8);text-decoration:none;border-bottom:1px solid rgba(252,238,167,.25)}
+</style>
+</head>
+<body>
+  <div class="tree">🎄</div>
+  <h1>粒子圣诞树</h1>
+  <p class="sub">5100 个粒子实时计算，C/WASM 内核驱动<br>触控旋转 · 手势控制 · 完全离线</p>
+  <div class="meta">
+    <span class="tag">WebGL2</span>
+    <span class="tag">C → WASM</span>
+    <span class="tag">SIMD128</span>
+    <span class="tag">MediaPipe 手势</span>
+    <span class="tag">5100 粒子</span>
+  </div>
+  <a class="cta" href="./app/index.html">▶ 进入 3D 场景</a>
+  <p class="note">
+    首次加载需下载约 21 MB 资源（three.js、MediaPipe、手势模型、WASM 内核），请稍候。<br>
+    手势功能需要摄像头权限，只有在页面内主动点击「开启手势」后才会申请。
+  </p>
+  <p class="note">
+    <a class="plain" href="https://github.com/xia3179679755-ui/particle-christmas-tree">查看源码</a>
+    · <a class="plain" href="https://github.com/xia3179679755-ui/particle-christmas-tree/releases/latest/download/particle-christmas-tree.apk">下载 Android APK</a>
+  </p>
+</body>
+</html>
