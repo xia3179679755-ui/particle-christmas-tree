@@ -1,6 +1,6 @@
-# 🎄 粒子圣诞树 · Android
+# 🎄 Particle Christmas Tree · Android
 
-一棵用 WebGL2 实时算出来的 3D 圣诞树，装进 Android APK 里。
+A 3D Christmas tree computed in real time with WebGL2, packaged as a native Android APK.
 
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white&style=flat-square)](https://developer.android.com)
 [![WebGL2](https://img.shields.io/badge/WebGL-2.0-990000?style=flat-square)](https://www.khronos.org/webgl/)
@@ -8,279 +8,291 @@
 [![C](https://img.shields.io/badge/C-freestanding-A8B9CC?logo=c&logoColor=white&style=flat-square)](https://en.wikipedia.org/wiki/C_(programming_language))
 [![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
-[![Offline](https://img.shields.io/badge/runtime-0%20network-success?style=flat-square)](#完全离线)
-[![Particles](https://img.shields.io/badge/particles-4860-ff69b4?style=flat-square)](#粒子构成)
-[![Kernel](https://img.shields.io/badge/kernel-C%20%E2%86%92%20WASM-654FF0?style=flat-square)](#为什么把内核写成-c)
-[![Gesture](https://img.shields.io/badge/gesture-MediaPipe-0097A7?style=flat-square)](#手势控制)
+[![Offline](https://img.shields.io/badge/runtime-0%20network-success?style=flat-square)](#fully-offline)
+[![Particles](https://img.shields.io/badge/particles-5100-ff69b4?style=flat-square)](#particle-budget)
+[![Kernel](https://img.shields.io/badge/kernel-C%20%E2%86%92%20WASM-654FF0?style=flat-square)](#why-the-kernel-is-written-in-c)
+[![Gesture](https://img.shields.io/badge/gesture-MediaPipe-0097A7?style=flat-square)](#gesture-control)
+
+**English** · [简体中文](README.zh-CN.md)
 
 ---
 
-## 它是什么
+## What it is
 
-不是贴图，不是视频，不是预渲染序列帧。整棵树由 **4860 个独立粒子** 在每帧实时计算位置、旋转、缩放、颜色，再合成 4×4 矩阵交给 GPU。
+Not a sprite, not a video, not a pre-rendered frame sequence. The whole tree is **5100 independent particles**, each recomputing position, rotation, scale and colour every frame, then composing a 4×4 matrix for the GPU.
 
-所以它能：
+So it can:
 
-- 呼吸——粒子在树形与散开体积之间做阻尼插值
-- 爆散——整棵树炸成星云，靠得越远越亮
-- 跟随——张开手掌，树会跟着你手腕的方向转
-- 挂照片——导入的照片变成带金框的拍立得，贴在树的螺旋上
+- **Breathe** — particles damped-interpolate between the tree shape and a scattered volume
+- **Explode** — the tree bursts into a nebula, brighter the further a particle travels
+- **Follow** — open your palm and the tree turns with your wrist
+- **Hold photos** — imported pictures become gold-framed polaroids threaded along the spiral
 
-支持触控和摄像头手势两套输入，完全离线运行。
+Two input paths: touch and camera gestures. Runs fully offline.
 
-## 演示
+## Demo
 
-| 聚拢 | 散开 |
+| Clustered | Scattered |
 |:---:|:---:|
 | <img src="https://raw.githubusercontent.com/xia3179679755-ui/particle-christmas-tree/main/docs/preview/tree-main.jpg" width="280"> | <img src="https://raw.githubusercontent.com/xia3179679755-ui/particle-christmas-tree/main/docs/preview/tree-scatter.jpg" width="280"> |
 
-| 查看照片 | 触控与按钮 |
+| Photo focus | Control panel |
 |:---:|:---:|
 | <img src="https://raw.githubusercontent.com/xia3179679755-ui/particle-christmas-tree/main/docs/preview/tree-focus.jpg" width="280"> | <img src="https://raw.githubusercontent.com/xia3179679755-ui/particle-christmas-tree/main/docs/preview/tree-ui.jpg" width="280"> |
 
-<sub>430×932 手机视口实机截图</sub>
+<sub>Captured on a 430×932 phone viewport.</sub>
 
-## 三档状态
+## Three states
 
-底部三个按钮，或者用对应手势：
+Three buttons at the bottom, or the matching gesture:
 
-| 按钮 | 手势 | 效果 |
+| Button | Gesture | Effect |
 |:---:|---|---|
-| 🎄 聚拢 | 握拳 | 粒子收束成一棵树，缓慢自转 |
-| ✨ 散开 | 张开手掌 | 粒子爆散成球壳，跟随手的朝向旋转 |
-| 🔍 看照片 | 拇指食指捏合 | 随机聚焦一张已上传的照片，推到镜头前 |
+| 🎄 Cluster | Fist | Particles converge into a tree, slowly rotating |
+| ✨ Scatter | Open palm | Particles burst into a shell, following hand direction |
+| 🔍 View photo | Thumb-index pinch | Focus a random uploaded photo, pushed toward the camera |
 
-触控替代方案：拖动旋转，双击在聚拢与散开之间切换。
+Touch fallback: drag to rotate, double-tap to toggle between clustered and scattered.
 
-## 粒子构成
+## Particle budget
 
-| 层 | 数量 | 实现 |
+| Layer | Count | Implementation |
 |---|---:|---|
-| 树饰品 | 1500 | `InstancedMesh`，5 种材质批次（绿盒 / 金盒 / 金球 / 红球 / 拐杖糖） |
-| 星尘 | 2000 | GPU Point + Soft-Bokeh Shader |
-| 灯串 | 360 | 同上，沿树的螺旋分布，暖色 |
-| 远景星空 | 240 | 同上，固定在天球上 |
-| 雪花 | 1000 | GPU Point，独立下落与横向摆动 |
-| **合计** | **4860** | 全部由 WASM 内核驱动 |
+| Tree ornaments | 1500 | `InstancedMesh`, 5 material batches (green box / gold box / gold sphere / red sphere / candy cane) |
+| Stardust | 2000 | GPU Point + soft-bokeh shader |
+| Garland | 360 | Same, distributed along the tree spiral, warm tone |
+| Starfield | 240 | Same, pinned to the sky sphere |
+| Snow | 1000 | GPU Point, independent fall and horizontal sway |
+| **Total** | **5100** | All driven by the WASM kernel |
 
-饰品用 `InstancedMesh` 合批，draw call 从数千降到个位数；星尘和雪花改用点精灵，比 3D 几何体省 75% 顶点传输。
+Ornaments are batched with `InstancedMesh`, cutting draw calls from thousands to single digits; stardust, garland, starfield and snow use point sprites — one vertex per particle instead of the dozens a geometry needs.
 
-## 为什么把内核写成 C
+## Why the kernel is written in C
 
-4860 个粒子每帧都要重算矩阵，这件事在 JS 里做会把主线程拖死——`Object3D.updateMatrix()` 路径上有大量临时对象与方法调用。
+5100 particles need their matrices rebuilt every frame. Doing that in JS strangles the main thread — the `Object3D.updateMatrix()` path allocates temporary objects and makes a lot of method calls.
 
-所以核心仿真搬进了 **freestanding C 编译成的 WebAssembly**：不链接 libc，三角函数用 minimax 多项式自己实现，内存用 `__builtin_wasm_memory_grow` 手动扩展。`zig cc` 直接输出 `wasm32-freestanding`，标量与 SIMD128 两份，运行时用 `WebAssembly.validate` 探测后择优加载。
+So the core simulation moved into **WebAssembly compiled from freestanding C**: no libc, trigonometry implemented as minimax polynomials, memory grown manually via `__builtin_wasm_memory_grow`. `zig cc` emits `wasm32-freestanding` directly, in both scalar and SIMD128 builds, and the runtime picks one after probing with `WebAssembly.validate`.
 
-| 方案 | 相对速度 | 产物 |
+| Approach | Relative speed | Artifact |
 |---|---:|---:|
-| 纯 JS + `Object3D.updateMatrix()` | 1.00× | — |
-| Rust → WASM（对照实现） | ~5.8× | 30.7 KB |
-| **C → WASM（采用）** | **~6.3–6.9×** | **13.8 KB** |
-| C → WASM + SIMD128 | 更快 | 14.3 KB |
+| Plain JS + `Object3D.updateMatrix()` | 1.00× | — |
+| Rust → WASM (reference port) | ~5.8× | 30.7 KB |
+| **C → WASM (adopted)** | **~6.3–6.9×** | **13.8 KB** |
+| C → WASM + SIMD128 | faster | 14.3 KB |
 
-> 基准：Chromium + three.js r160，4860 粒子，412×915 视口。
-> 主线程每帧回调：JS 0.90 ms（p95 1.50）→ 内核 0.60 ms（p95 1.00），**降 33%**。
-> 两条路径都锁 60 fps，实际收益是主线程余量和低端机掉帧率。
+> Benchmark: Chromium + three.js r160, 412×915 viewport, workload of 1500 ornaments + 2360 point sprites + 1000 snowflakes = **4860** (the 240 starfield points are a separate Points system outside the kernel main loop).
+> Main-thread frame callback: JS 0.90 ms (p95 1.50) → kernel 0.60 ms (p95 1.00), a **33% reduction**.
+> Both paths lock at 60 fps; the real gain is headroom on the main thread and fewer dropped frames on low-end devices.
 
-Rust 版留在 [`src/kernel-rust/`](src/kernel-rust/)，矩阵语义与 C 版完全一致，用来横向比较两种语言的产物大小与代码量。
+The Rust port lives in [`src/kernel-rust/`](src/kernel-rust/) with identical matrix semantics, kept for comparing artifact size and code volume across the two languages.
 
-### 内核管什么
+### What the kernel owns
 
-`kernel.c` 里有三个子系统，共用一块线性内存，**JS 侧零拷贝**——全是 TypedArray 视图，没有序列化，没有 GC 压力：
+`kernel.c` contains three subsystems sharing one linear memory, with **zero-copy on the JS side** — everything is a TypedArray view, no serialisation, no GC pressure:
 
-| 子系统 | 规模 | 职责 |
+| Subsystem | Scale | Responsibility |
 |---|---:|---|
-| `Sim` | 1500 | 位置 / 旋转 / 缩放阻尼插值，列主序 4×4 矩阵合成，逐实例微闪着色 |
-| `PointSim` | 2000 + 360 + 240 | 星尘、灯串、星空的点精灵位置与颜色 |
-| `SnowSim` | 1000 | xorshift32 确定性伪随机 + 快速 sin 的雪花飘落 |
+| `Sim` | 1500 | Position / rotation / scale damped interpolation, column-major 4×4 matrix composition, per-instance shimmer colouring |
+| `PointSim` | 2000 + 360 + 240 | Point-sprite positions and colours for stardust, garland, starfield |
+| `SnowSim` | 1000 | xorshift32 deterministic pseudo-random + fast sin snowfall |
 
-矩阵合成严格复刻 three.js 的 `Matrix4.compose(position, quaternion, scale)` 与 `Euler(order="XYZ")`，逐元素误差 **8.9e-6**（f32 精度上限）。测试会逐元素比对，防止重构时出现肉眼难察觉的偏移。
+Matrix composition replicates three.js `Matrix4.compose(position, quaternion, scale)` and `Euler(order="XYZ")`, with per-element error of **8.9e-6** (the f32 precision floor). Tests compare element by element so a refactor cannot introduce a shift too subtle to see.
 
-## 渲染：自己写的后处理管线
+## Rendering: a hand-written post-processing pipeline
 
-没有用 three.js 的 `UnrealBloomPass`（多 pass、多 RenderTarget，移动端太重）。换成单 HDR Target + Dual-Kawase 四层 mip：
+three.js `UnrealBloomPass` (multiple passes and render targets) is too heavy on mobile. Instead: a single HDR target plus a four-level Dual-Kawase mip chain.
 
 ```text
-主场景 (HalfFloat RT, MSAA×2)
-   │  alpha 通道做标记：场景 = 1.0，照片 = 0.0
-   ├─> bright pass       只提发光区
-   ├─> Kawase 降采样 ×4
-   ├─> Kawase 升采样 ×4
-   └─> composite         按 alpha 混合 ACES 色调与照片真彩
-                          单次输出到屏幕
+Main scene (HalfFloat RT, MSAA×2)
+   │  alpha channel as a marker: scene = 1.0, photo = 0.0
+   ├─> bright pass       extract emissive regions only
+   ├─> Kawase downsample ×4
+   ├─> Kawase upsample   ×4
+   └─> composite         blend ACES tonemapped scene with raw photo colour by alpha
+                          single output to screen
 ```
 
-关键设计：**照片走 alpha = 0 的直出通道**，不参与 ACES 色调映射。所以挂上去的照片保持原本的颜色，而树本身有电影感的暖调，两者互不干扰，也不会互相过曝。
+Key design: **photos travel an alpha = 0 pass-through channel** and never enter ACES tone mapping. Imported pictures keep their original colour while the tree carries a cinematic warm grade — the two never muddy each other, and neither blows out.
 
-## 照片
+## Photos
 
-导入的照片会在应用私有 IndexedDB 里保存原图，重新打开应用还在。
+Imported photos are kept as originals in the app-private IndexedDB, so they survive a restart.
 
-三档清晰度可实时切换并重传纹理：
+Three clarity tiers switch at runtime and re-upload the texture:
 
-| 档位 | 上限边长 | 适用 |
+| Tier | Max edge | Use case |
 |---|---:|---|
-| 原图 | 4096 | 少张照片，最高画质（4K 无二次降质 + 锐化） |
-| 高清 | 2048 | 兼顾清晰与显存 |
-| 流畅 | 1024 | 多张照片省内存 |
+| Original | 4096 | Few photos, best quality (4K, no second-generation loss + sharpening) |
+| HD | 2048 | Balanced sharpness and VRAM |
+| Lite | 1024 | Many photos, memory-friendly |
 
-每一档带独立的锐化强度、mip bias 与各向异性过滤参数。
+Each tier carries its own sharpening strength, mip bias and anisotropy.
 
-## 手势控制
+## Gesture control
 
-MediaPipe HandLandmarker，GPU delegate，模型随包内置：
+MediaPipe HandLandmarker, GPU delegate, model bundled in the package:
 
-| 手势 | 判定 | 动作 |
+| Gesture | Detection | Action |
 |---|---|---|
-| 张开手掌 | 指尖伸展比 > 1.7 | 散开，并跟随手掌位置旋转 |
-| 握拳 | 伸展比 < 1.5 | 收束回树形 |
-| 拇指食指捏合 | 指间距比 < 0.35（退出阈值 0.52） | 聚焦照片 |
+| Open palm | Fingertip extension ratio > 1.7 | Scatter and rotate with hand position |
+| Fist | Extension ratio < 1.5 | Converge back into a tree |
+| Thumb-index pinch | Pinch ratio < 0.35 (exit threshold 0.52) | Focus a photo |
 
-捏合用进入 / 退出双阈值，避免识别结果在边界抖动导致画面闪烁。
+Pinch uses separate enter and exit thresholds so recognition jitter near the boundary does not cause flicker.
 
-手势只有主动点「开启手势」才会申请摄像头权限，不开启完全不影响触控与按钮。
+Camera permission is only requested when you tap "Enable gestures"; leaving it off does not affect touch or the buttons.
 
-## 完全离线
+## Fully offline
 
-应用内**没有任何远程请求**：three.js、MediaPipe、手势模型、WASM 内核全部打包进 APK。断网状态下功能完整。
+There are **no remote requests at all**: three.js, MediaPipe, the hand model and the WASM kernel all ship inside the APK. Everything works with the network off.
 
-连 Font Awesome 这类图标字体也换成了纯 CSS 符号（`content: "◉"`），一次字体表都不加载。
+The state panel does not pull in any icon font either — its two icons are CSS `::before` glyphs (`content: "◉"` / `"●"`), so no font request exists to make.
 
-## 架构
+## Architecture
 
 ```text
 src/
-├── app/index.html          # 单文件应用：HTML + CSS + GLSL + ES Module
-│                           #   Three.js 场景 / 后处理管线 / WASM 内存桥
-│                           #   MediaPipe 手势 / IndexedDB 相册 / 移动端面板
-├── kernel/kernel.c         # ← 核心：C/WASM 仿真内核（Sim + PointSim + SnowSim）
-└── kernel-rust/            # Rust 对照实现
+├── app/index.html          # Single-file app: HTML + CSS + GLSL + ES Module
+│                           #   Three.js scene / post-processing / WASM bridge
+│                           #   MediaPipe gestures / IndexedDB album / mobile panel
+├── kernel/kernel.c         # Core: C/WASM simulation kernel (Sim + PointSim + SnowSim)
+└── kernel-rust/            # Rust reference port
     ├── lib.rs
     └── Cargo.toml
 
 vendor/
-├── particle-kernel.wasm.b64        # 预编译内核：标量版（base64）
-└── particle-kernel-simd.wasm.b64   # 预编译内核：SIMD128 版（base64）
+├── particle-kernel.wasm.b64        # Prebuilt kernel: scalar (base64)
+└── particle-kernel-simd.wasm.b64   # Prebuilt kernel: SIMD128 (base64)
 
 scripts/
-├── decode-wasm.py          # 内核 base64 → 二进制
-├── decode-images.py        # 展示图 base64 → 图片
-├── build-kernel.sh         # zig cc → 两套 wasm，并同步 base64 副本
-├── test-kernel.mjs         # 矩阵语义 / 颜色 / 隐藏态回归
-├── test-kernel-scale.mjs   # 全规模槽位边界与位置收敛
-├── bench.mjs               # JS vs WASM 标量 vs SIMD 基准
+├── decode-wasm.py          # kernel base64 → binary
+├── decode-images.py        # preview base64 → images
+├── build-kernel.sh         # zig cc → both wasm builds, syncs base64 copies
+├── test-kernel.mjs         # matrix semantics / colour / hidden-state regression
+├── test-kernel-scale.mjs   # full-scale slot bounds and position convergence
+├── bench.mjs               # JS vs WASM scalar vs SIMD benchmark
 ├── test-all.sh  /  bench.sh
-└── repack.py               # APK 重打包（替换 web 资源）
+└── repack.py               # APK repack (replaces web assets)
 
-android/                    # Capacitor 工程配置
+android/                    # Capacitor project configuration
 ```
 
-## 快速开始
+## Quick start
 
-### 1. 准备外部资源
+### 1. Prepare external assets
 
-体积原因，三类资源不纳入版本控制，首次自行准备：
+Four external assets are excluded from version control because of their size:
 
-| 资源 | 来源 | 放到 |
+| Asset | Source | Destination |
 |---|---|---|
-| three.js r160 | `npm i three@0.160.0`，取 `build/three.module.js` | `src/app/vendor/` |
-| three.js addons | 同包 `examples/jsm/` 下的 `environments/RoomEnvironment.js` | `src/app/vendor/three-addons/` |
-| MediaPipe Tasks Vision | `npm i @mediapipe/tasks-vision@0.10.3`，取 `wasm/` 整目录 | `src/app/vendor/mediapipe/` |
-| 手部关键点模型 | MediaPipe 官方 `hand_landmarker.task` | `src/app/models/` |
+| three.js r160 | `npm i three@0.160.0`, take `build/three.module.js` | `src/app/vendor/` |
+| three.js addons | same package, `examples/jsm/environments/RoomEnvironment.js` | `src/app/vendor/three-addons/` |
+| MediaPipe Tasks Vision | `npm i @mediapipe/tasks-vision@0.10.3`, take the whole `wasm/` directory | `src/app/vendor/mediapipe/` |
+| Hand landmark model | official MediaPipe `hand_landmarker.task` | `src/app/models/` |
 
-预编译内核以 **base64 文本** 形式放在 `vendor/`（纯文本通道也能分发二进制）。先还原成真正的 wasm：
+The prebuilt kernels ship as **base64 text** in `vendor/` so a text-only channel can carry binaries. Decode them first:
 
 ```bash
 python scripts/decode-wasm.py    # vendor/*.wasm.b64 → vendor/*.wasm
 ```
 
-也可以直接编译（见下一步），`build-kernel.sh` 会自动同步 base64 副本。
+Or just build them (next step); `build-kernel.sh` syncs the base64 copies automatically.
 
-### 2. 跑网页版
+### 2. Run the web build
 
 ```bash
 cd src/app
 python -m http.server 8080
-# 打开 http://localhost:8080/index.html
+# open http://localhost:8080/index.html
 ```
 
-> 摄像头手势需要安全上下文。`localhost` 与 `127.0.0.1` 在 Chrome 下都算安全源，用局域网 IP 则需 HTTPS。
+> Camera gestures need a secure context. `localhost` and `127.0.0.1` count as secure origins in Chrome; a LAN IP needs HTTPS.
 
-### 3. 重建内核
+### 3. Rebuild the kernel
 
 ```bash
-# 需要 zig 0.13.x：https://ziglang.org/download/
+# needs zig 0.13.x: https://ziglang.org/download/
 ZIG=/path/to/zig bash scripts/build-kernel.sh
 ```
 
-产物写入 `vendor/`，标量版与 SIMD128 版各一份。
+Artifacts land in `vendor/`, one scalar build and one SIMD128 build.
 
-### 4. 测试与基准
+### 4. Tests and benchmark
 
 ```bash
-bash scripts/test-all.sh     # 正确性回归，两套 wasm 都跑
-bash scripts/bench.sh        # 性能基准，需 three.js，脚本内有两种提供方式
+bash scripts/test-all.sh     # correctness regression, both wasm builds
+bash scripts/bench.sh        # performance benchmark; needs three.js, see the script
 ```
 
-### 5. 打包 APK
+### 5. Build the APK
 
 ```bash
 cd android
 npm install
-npm run sync          # 把 src/app 同步到 Capacitor 的 webDir
-npx cap add android   # 首次
+npm run sync          # sync src/app into the Capacitor webDir
+npx cap add android   # first time only
 npx cap sync android
 cd android && ./gradlew assembleRelease
 ```
 
-## 下载
+## Download
 
-**直接下载安装，不用编译：**
+**Install directly — no build required:**
 
-| 版本 | 大小 | 下载 |
+| Build | Size | Download |
 |---|---:|---|
-| Android APK（通用） | 12.4 MB | **[⬇ 下载 particle-christmas-tree.apk](https://github.com/xia3179679755-ui/particle-christmas-tree/releases/latest/download/particle-christmas-tree.apk)** |
+| Android APK (universal) | 12.4 MB | **[⬇ Download particle-christmas-tree.apk](https://github.com/xia3179679755-ui/particle-christmas-tree/releases/latest/download/particle-christmas-tree.apk)** |
 
-校验：
+Checksum:
 
 ```
 SHA-256  72f0f878b282d954da6ca6113705ebef595ff2ea1231ad12fc198ae5999a258a
 ```
 
-全部版本见 [Releases](https://github.com/xia3179679755-ui/particle-christmas-tree/releases)。
+All versions are listed under [Releases](https://github.com/xia3179679755-ui/particle-christmas-tree/releases).
 
-| 项 | 值 |
+| Item | Value |
 |---|---|
-| 包名 | `com.codex.particlechristmastree` |
-| 版本 | 1.0 |
-| 最低版本 | Android 7.0（API 24） |
-| 权限 | 摄像头（仅开启手势时申请）、网络 |
-| 存储 | 不申请公共存储，照片存应用私有 IndexedDB |
+| Package | `com.codex.particlechristmastree` |
+| Version | 1.0 |
+| Minimum OS | Android 7.0 (API 24) |
+| Permissions | Camera (only when gestures are enabled), network |
+| Storage | No public storage; photos live in app-private IndexedDB |
 
-> 首次安装需为文件管理器或浏览器允许一次「安装未知应用」。
-> 旧版覆盖安装若报签名冲突，先卸载旧版（会清空照片）。
-| 关闭视锥剔除 | InstancedMesh 包围盒无法描述动画位置，主动关闭省掉无用判定 |
-| 确定性随机 | 雪花用 xorshift32 而非 `Math.random()`，避免跨帧抖动 |
+> Allow "install unknown apps" once for your file manager or browser.
+> If overwriting an older build reports a signature conflict, uninstall it first (photos will be cleared).
 
-运行时观察（按 `S` 打开状态面板，或控制台）：
+## Performance tuning
+
+| Technique | How |
+|---|---|
+| Matrix composition offloaded | all 5100 instance matrices computed in WASM in one pass; JS only does a bulk memcpy |
+| Batched rendering | same-material ornaments merged into InstancedMesh, draw calls down to single digits |
+| Point sprites instead of geometry | stardust / garland / snow use GPU Points + soft-bokeh, one vertex per particle |
+| Adaptive pixel ratio | render resolution capped at 3.0 DPR; bloom runs at its own reduced resolution (540 px short edge) |
+| Frame pacing cap | high-refresh displays still submit at 60 FPS, avoiding pointless redraws and heat |
+| Frustum culling disabled | InstancedMesh bounds cannot describe animated positions, so the per-frame test is pure waste |
+| Deterministic randomness | snow uses xorshift32 instead of `Math.random()`, removing frame-to-frame jitter |
+
+Runtime inspection (press `S` for the state panel, or use the console):
 
 ```js
 window.__particleKernel   // { ready, simd, frames, lastVisible, fallback }
 ```
 
-## 已知限制
+## Known limitations
 
-- WebView 里 `detectForVideo` 是同步调用，手势识别与渲染争抢主线程，已用帧预算保护（默认 24 fps 检测）
-- 照片存 IndexedDB，卸载应用会清空
-- 内核不可用时自动回落到纯 JS 路径，画面与功能一致，性能略降
-- 弱光或逆光下手势识别率会下降；背景杂乱时握拳与张掌可能误判
+- `detectForVideo` is synchronous inside WebView, so gesture recognition competes with rendering; a frame budget guards it (24 fps detection by default)
+- Photos live in IndexedDB and are cleared when the app is uninstalled
+- If the kernel is unavailable the app falls back to the plain JS path — same visuals and features, slightly lower performance
+- Gesture accuracy drops in low or backlit conditions; a cluttered background can confuse fist and open-palm detection
 
-## 参与
+## Contributing
 
-Issue 与 PR 都欢迎。改内核逻辑后请先跑 `bash scripts/test-all.sh`——它会逐元素比对矩阵与 three.js 的语义，防止出现肉眼难察觉的偏移。
+Issues and PRs are welcome. After changing kernel logic, run `bash scripts/test-all.sh` first — it compares matrices element by element against three.js semantics, so a refactor cannot slip in a shift too subtle to notice.
 
 ## License
 
-MIT — 见 [LICENSE](LICENSE)。
+MIT — see [LICENSE](LICENSE).
 
-第三方组件：three.js（MIT）、MediaPipe Tasks Vision（Apache-2.0）、Capacitor（MIT）。
+Third-party components: three.js (MIT), MediaPipe Tasks Vision (Apache-2.0), Capacitor (MIT).
