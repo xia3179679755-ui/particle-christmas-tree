@@ -1,23 +1,14 @@
 # GitHub linguist 语言统计规则
 #
-# 本仓库的核心资产是 C 编写的 WASM 仿真内核，因此让 C 成为主语言。
-# 单文件 HTML 应用（内嵌 CSS/GLSL/JS）与构建脚本不计入统计。
+# 本仓库核心资产是 C 编写的 WASM 仿真内核，因此让 C 成为主语言。
+# 单文件 HTML 应用是内嵌 CSS/GLSL/JS 的一体化产物，不计入语言占比。
 
-# 主语言：C 内核
-src/kernel/**/*.c       linguist-detectable=true
-src/kernel/**/*.h       linguist-detectable=true
+src/app/index.html        linguist-detectable=false linguist-vendored linguist-documentation
+scripts/**                linguist-detectable=false linguist-vendored
+vendor/**                 linguist-detectable=false linguist-vendored
+docs/**                   linguist-detectable=false linguist-vendored
+dist/**                   linguist-detectable=false linguist-vendored
+android/**                linguist-detectable=false linguist-vendored
 
-# 单文件应用：一体化产物，不计入
-src/app/index.html      linguist-detectable=false
-
-# 构建与测试脚本：不计入
-scripts/**              linguist-detectable=false
-
-# Rust 对照实现：保留，体现技术对比
-src/kernel-rust/**/*.rs linguist-detectable=true
-
-# vendor 下的 base64 文本与图片
-vendor/**               linguist-detectable=false
-docs/**                 linguist-detectable=false
-dist/**                 linguist-detectable=false
-android/**              linguist-detectable=false
+src/kernel/kernel.c       linguist-detectable=true linguist-language=C
+src/kernel-rust/lib.rs    linguist-detectable=true linguist-language=Rust
