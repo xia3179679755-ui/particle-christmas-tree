@@ -47,3 +47,22 @@ COMMON=(-target wasm32-freestanding -O3 -nostdlib -Wl,--no-entry -Wl,--strip-all
 
 echo "构建完成："
 ls -l "$OUT"/particle-kernel*.wasm
+
+# 构建完成后同步刷新 base64 副本，保证仓库里的文本版与二进制一致
+python_bin="${PYTHON:-python}"
+if command -v "$python_bin" >/dev/null 2>&1; then
+  "$python_bin" - "$OUT" <<'PYEOF'
+import base64, os, sys
+out = sys.argv[1]
+for name in ('particle-kernel.wasm', 'particle-kernel-simd.wasm'):
+    p = os.path.join(out, name)
+    data = open(p, 'rb').read()
+    b64 = base64.b64encode(data).decode('ascii')
+    lines = [b64[i:i+76] for i in range(0, len(b64), 76)]
+    with open(p + '.b64', 'w', encoding='utf-8', newline='\n') as f:
+        f.write('# 预编译 WASM 内核（base64 编码）\n# 解码：python scripts/decode-wasm.py\n\n')
+        f.write('\n'.join(lines) + '\n')
+    print('已同步 base64 副本:', name)
+PYEOF
+fi
+

@@ -7,11 +7,18 @@
 *.jks
 *.keystore
 
+# 预编译内核：仓库用 vendor/*.wasm.b64 分发，二进制由
+# scripts/decode-wasm.py 或 scripts/build-kernel.sh 还原
+/vendor/*.wasm
+!/vendor/*.wasm.b64
+
 # 工具链缓存
 /node_modules/
 /target/
 /.zig-cache/
 /zig-out/
+/dist/
+/android/dist/
 
 # 本地覆盖
 .DS_Store
