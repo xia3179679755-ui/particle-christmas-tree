@@ -2,6 +2,9 @@
 
 A 3D Christmas tree computed in real time with WebGL2, packaged as a native Android APK.
 
+[![Live Preview](https://img.shields.io/badge/%E2%96%B6%20LIVE%20PREVIEW-try%20it%20now-2ea44f?style=for-the-badge&logo=googlechrome&logoColor=white)](https://xia3179679755-ui.github.io/particle-christmas-tree/)
+[![Download APK](https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-APK%2012.4%20MB-blue?style=for-the-badge&logo=android&logoColor=white)](https://github.com/xia3179679755-ui/particle-christmas-tree/releases/latest/download/particle-christmas-tree.apk)
+
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white&style=flat-square)](https://developer.android.com)
 [![WebGL2](https://img.shields.io/badge/WebGL-2.0-990000?style=flat-square)](https://www.khronos.org/webgl/)
 [![WebAssembly](https://img.shields.io/badge/WebAssembly-SIMD128-654FF0?logo=webassembly&logoColor=white&style=flat-square)](https://webassembly.org/)
@@ -29,6 +32,18 @@ So it can:
 - **Hold photos** — imported pictures become gold-framed polaroids threaded along the spiral
 
 Two input paths: touch and camera gestures. Runs fully offline.
+
+## Live preview
+
+**Play it right in your browser — nothing to install:**
+
+### ▶ https://xia3179679755-ui.github.io/particle-christmas-tree/
+
+Everything runs locally in the page: three.js, the MediaPipe hand model and the WASM kernel all load from the same origin. Camera gestures need a user gesture first — tap **Enable gestures** inside the app and the browser will then ask for permission.
+
+The preview ships the same code that runs inside the APK.
+
+---
 
 ## Demo
 

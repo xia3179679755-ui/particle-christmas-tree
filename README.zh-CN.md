@@ -4,6 +4,9 @@
 
 [English](README.md) · **简体中文**
 
+[![在线预览](https://img.shields.io/badge/%E2%96%B6%20%E5%9C%A8%E7%BA%BF%E9%A2%84%E8%A7%88-%E7%AB%8B%E5%8D%B3%E8%AF%95%E7%8E%A9-2ea44f?style=for-the-badge&logo=googlechrome&logoColor=white)](https://xia3179679755-ui.github.io/particle-christmas-tree/)
+[![下载 APK](https://img.shields.io/badge/%E2%AC%87%20%E4%B8%8B%E8%BD%BD-APK%2012.4%20MB-blue?style=for-the-badge&logo=android&logoColor=white)](https://github.com/xia3179679755-ui/particle-christmas-tree/releases/latest/download/particle-christmas-tree.apk)
+
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white&style=flat-square)](https://developer.android.com)
 [![WebGL2](https://img.shields.io/badge/WebGL-2.0-990000?style=flat-square)](https://www.khronos.org/webgl/)
 [![WebAssembly](https://img.shields.io/badge/WebAssembly-SIMD128-654FF0?logo=webassembly&logoColor=white&style=flat-square)](https://webassembly.org/)
@@ -29,6 +32,18 @@
 - 挂照片——导入的照片变成带金框的拍立得，贴在树的螺旋上
 
 支持触控和摄像头手势两套输入，完全离线运行。
+
+## 在线预览
+
+**直接在浏览器里试玩，不需要安装任何东西：**
+
+### ▶ https://xia3179679755-ui.github.io/particle-christmas-tree/
+
+所有内容都在页面内本地运行：three.js、MediaPipe 手势模型、WASM 内核全部从同源加载。摄像头手势需要先有用户操作 —— 在应用内点击「开启手势」后浏览器才会询问权限。
+
+预览页跑的就是 APK 里同一套代码。
+
+---
 
 ## 演示
 
