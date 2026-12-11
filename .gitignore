@@ -20,6 +20,9 @@
 /dist/
 /android/dist/
 
+# 发行产物：dist/ 下的 APK 直接入库，保证无需构建即可下载
+!/dist/*.apk
+
 # 本地覆盖
 .DS_Store
 Thumbs.db
