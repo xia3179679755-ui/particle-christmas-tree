@@ -1,14 +1,19 @@
-# GitHub linguist 语言统计规则
+# GitHub linguist 语言统计
 #
-# 本仓库核心资产是 C 编写的 WASM 仿真内核，因此让 C 成为主语言。
-# 单文件 HTML 应用是内嵌 CSS/GLSL/JS 的一体化产物，不计入语言占比。
+# 只排除确实属于第三方的内容，自有代码一律如实统计。
+#
+# 排除项：
+#   docs/app/vendor/   three.js、MediaPipe 运行时（第三方）
+#   docs/app/models/   MediaPipe 手部模型（第三方权重文件）
+#   docs/preview/      README 展示图
+#   dist/              已构建的发行 APK
+#   vendor/            预编译内核的 base64 副本（构建产物）
+#
+# 说明：.html 中内嵌的 CSS/GLSL/JS 由 linguist 自动拆分统计，
+# 因此 index.html 会同时贡献 HTML、CSS、JavaScript 三种语言的字节数。
 
-src/app/index.html        linguist-detectable=false linguist-vendored linguist-documentation
-scripts/**                linguist-detectable=false linguist-vendored
-vendor/**                 linguist-detectable=false linguist-vendored
-docs/**                   linguist-detectable=false linguist-vendored
-dist/**                   linguist-detectable=false linguist-vendored
-android/**                linguist-detectable=false linguist-vendored
-
-src/kernel/kernel.c       linguist-detectable=true linguist-language=C
-src/kernel-rust/lib.rs    linguist-detectable=true linguist-language=Rust
+docs/app/vendor/**   linguist-vendored
+docs/app/models/**   linguist-vendored
+docs/preview/**      linguist-documentation
+dist/**              linguist-vendored
+vendor/*.b64         linguist-generated
