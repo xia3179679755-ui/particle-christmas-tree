@@ -9,6 +9,8 @@
  *   3. SnowSim  ：1000 枚雪花在 WASM 内用 xorshift32 确定性伪随机 + fsin 飘落更新
  *
  * 版权：Copyright (c) 2026 Lily Sterling（MIT License）
+ *
+ * 语言统计说明：本文件是仓库唯一的 C 源文件，由 linguist 按真实字节数计入统计。
  */
 
 typedef unsigned char u8;
