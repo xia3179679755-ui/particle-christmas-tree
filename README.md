@@ -76,7 +76,7 @@ So the core simulation moved into **WebAssembly compiled from freestanding C**: 
 | Approach | Relative speed | Artifact |
 |---|---:|---:|
 | Plain JS + `Object3D.updateMatrix()` | 1.00× | — |
-| Rust → WASM (reference port) | ~5.8× | 30.7 KB |
+| Rust → WASM | ~5.8× | 30.7 KB |
 | **C → WASM (adopted)** | **~6.3–6.9×** | **13.8 KB** |
 | C → WASM + SIMD128 | faster | 14.3 KB |
 
@@ -84,7 +84,7 @@ So the core simulation moved into **WebAssembly compiled from freestanding C**: 
 > Main-thread frame callback: JS 0.90 ms (p95 1.50) → kernel 0.60 ms (p95 1.00), a **33% reduction**.
 > Both paths lock at 60 fps; the real gain is headroom on the main thread and fewer dropped frames on low-end devices.
 
-The Rust port lives in [`src/kernel-rust/`](src/kernel-rust/) with identical matrix semantics, kept for comparing artifact size and code volume across the two languages.
+A Rust implementation with identical matrix semantics lives in [`src/kernel-rust/`](src/kernel-rust/) for comparison: it shows what the same algorithm costs in artifact size and code volume when written in Rust rather than C.
 
 ### What the kernel owns
 
@@ -97,6 +97,33 @@ The Rust port lives in [`src/kernel-rust/`](src/kernel-rust/) with identical mat
 | `SnowSim` | 1000 | xorshift32 deterministic pseudo-random + fast sin snowfall |
 
 Matrix composition replicates three.js `Matrix4.compose(position, quaternion, scale)` and `Euler(order="XYZ")`, with per-element error of **8.9e-6** (the f32 precision floor). Tests compare element by element so a refactor cannot introduce a shift too subtle to see.
+
+## Languages and why each one
+
+Five languages, each owning one layer of the problem. Nothing is here by accident.
+
+| Language | What it owns | Why this language |
+|---|---|---|
+| **C** (freestanding, → WASM) | The simulation kernel: position / rotation / scale interpolation, 4×4 matrix composition, per-instance colour, point-sprite and snow physics. 5100 particles every frame. | This runs 60 times a second inside a browser sandbox. C compiles to the smallest, most predictable machine code of any option: 13.8 KB of binary, no runtime, no garbage collector, no hidden allocation. Writing it freestanding (no libc, hand-rolled trig, manual memory growth) keeps the artifact small enough to load instantly and gives the compiler total freedom to optimise the hot loop. |
+| **GLSL** (inline in the page) | Every pixel on screen: bright-pass extraction, Dual-Kawase downsample / upsample, ACES tonemapping, photo pass-through and sharpening, soft-bokeh point sprites, sparkle and snowflakes. | Shading is inherently parallel — one invocation per pixel or vertex. A CPU language cannot express that; GLSL executes on thousands of GPU lanes at once, and it is the only language the graphics pipeline accepts. |
+| **JavaScript** (ES Module) | Orchestration: the Three.js scene graph, the WASM memory bridge, gesture state machine, IndexedDB album, touch input, UI behaviour. | This is the only language a browser can execute natively. It owns everything that must react to events — pointer moves, camera frames, user taps — and it talks to the WASM kernel through zero-copy TypedArray views rather than by copying data. |
+| **HTML + CSS** | Structure and presentation: layout, responsive breakpoints, the control panel, safe-area insets, the state overlay. | Interface layout is a declarative, accessibility-aware problem. Native HTML gives semantics, focus order and screen-reader support for free; CSS handles responsive scaling and animation without a single line of imperative code. |
+| **Python + Shell + Node.js** | Build and verification only, never shipped: driving `zig cc`, comparing matrices element by element against Three.js semantics, benchmarking the three implementations, repacking the APK. | These run once on a developer machine, so readability and auditability matter far more than speed. Python reads and rewrites zip archives and binary blobs clearly; shell wires the toolchain together; Node.js lets the regression tests load the actual WASM binaries and measure real timings. None of it reaches the user. |
+| **Rust** (comparison track) | The same simulation kernel, written independently to compare languages. | Keeping a second implementation of one algorithm makes the cost of a language choice measurable instead of assumed: same semantics, different artifact size, different code volume. It is not shipped in the app. |
+
+### Why the hot path is C and not JavaScript
+
+The kernel recomputes 5100 transforms per frame. In JavaScript each transform goes through `Object3D.updateMatrix()`: an Euler-to-quaternion conversion, a matrix build, and property copies — all with temporary objects the garbage collector must eventually reclaim. That path measured **6.3–6.9× slower** than the same arithmetic in C compiled to WASM, and it allocates on every frame.
+
+### Why compile to WASM instead of using a native library
+
+One binary, every platform. The same 13.8 KB module runs inside the Android WebView, on desktop browsers, and on iOS — no per-architecture NDK build, no JNI bridge, no platform-specific memory model. The cost is a sandboxed memory space, which is exactly what the design wants: the kernel owns contiguous buffers and JS reads them through views.
+
+### Why two WASM builds
+
+The scalar build runs anywhere WebAssembly runs. The SIMD128 build vectorises the float maths across 4 lanes. The app probes with `WebAssembly.validate` at startup and loads whichever the device supports, so newer hardware gets the faster path and older hardware still works.
+
+---
 
 ## Rendering: a hand-written post-processing pipeline
 
@@ -156,7 +183,7 @@ src/
 │                           #   Three.js scene / post-processing / WASM bridge
 │                           #   MediaPipe gestures / IndexedDB album / mobile panel
 ├── kernel/kernel.c         # Core: C/WASM simulation kernel (Sim + PointSim + SnowSim)
-└── kernel-rust/            # Rust reference port
+└── kernel-rust/            # Same kernel in Rust, for language comparison
     ├── lib.rs
     └── Cargo.toml
 
