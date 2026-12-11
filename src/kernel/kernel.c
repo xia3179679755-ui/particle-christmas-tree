@@ -519,3 +519,5 @@ void ssim_update(SnowSim *ss, f32 dt, f32 elapsed) {
     }
     ss->rng = rng;
 }
+
+/* linguist-reindex: 1796986191 */
