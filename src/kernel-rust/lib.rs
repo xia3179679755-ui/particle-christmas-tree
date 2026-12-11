@@ -1,4 +1,5 @@
 //! 粒子仿真内核：把粒子位置的插值、旋转积分、缩放插值，以及
+//! 版权：Copyright (c) 2026 Lily Sterling（MIT License）
 //! InstancedMesh 需要的 4x4 矩阵合成，全部搬到 Rust/WASM 里算。
 //!
 //! JS 侧零拷贝：每个字段都是一段独立的连续缓冲区，JS 用 TypedArray

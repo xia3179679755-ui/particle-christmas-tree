@@ -283,6 +283,6 @@ Issue 与 PR 都欢迎。改内核逻辑后请先跑 `bash scripts/test-all.sh`�
 
 ## License
 
-MIT — 见 [LICENSE](LICENSE)。
+MIT — 见 [LICENSE](LICENSE)。© 2026 Lily Sterling
 
 第三方组件：three.js（MIT）、MediaPipe Tasks Vision（Apache-2.0）、Capacitor（MIT）。

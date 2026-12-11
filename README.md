@@ -293,6 +293,6 @@ Issues and PRs are welcome. After changing kernel logic, run `bash scripts/test-
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). © 2026 Lily Sterling
 
 Third-party components: three.js (MIT), MediaPipe Tasks Vision (Apache-2.0), Capacitor (MIT).

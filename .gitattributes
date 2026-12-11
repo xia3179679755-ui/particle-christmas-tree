@@ -1,0 +1,19 @@
+# 语言统计规则：GitHub linguist 按字节占比重排语言条。
+#
+# 本仓库的核心是 C 编写的 WASM 仿真内核，因此让 C 成为主语言：
+# 单文件 HTML 应用体积大但不是主体，标为 vendored 移出统计；
+# 外壳脚本与构建脚本同样不计入。
+
+# C 内核 —— 主语言
+src/kernel/*.c      linguist-language=C
+
+# 单文件应用（HTML 内含 CSS/GLSL/JS，作为一体化产物处理）
+src/app/index.html  linguist-vendored
+
+# 构建与测试脚本
+scripts/*.mjs       linguist-vendored
+scripts/*.py        linguist-vendored
+scripts/*.sh        linguist-vendored
+
+# Rust 对照实现：保留统计，体现技术对比
+src/kernel-rust/*.rs linguist-language=Rust

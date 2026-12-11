@@ -7,6 +7,8 @@
  *   2. PointSim ：星尘萤火（2000）+ 树身螺旋暖光灯串（360）+ 远景星空（240）
  *                 驱动 GPU Soft-Bokeh Point Shader（相比 3D 四面体减少 75% 传输）
  *   3. SnowSim  ：1000 枚雪花在 WASM 内用 xorshift32 确定性伪随机 + fsin 飘落更新
+ *
+ * 版权：Copyright (c) 2026 Lily Sterling（MIT License）
  */
 
 typedef unsigned char u8;
