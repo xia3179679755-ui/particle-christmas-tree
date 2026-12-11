@@ -32,11 +32,11 @@
 
 | 聚拢 | 散开 |
 |:---:|:---:|
-| <img src="docs/preview/tree-main.jpg" width="280"> | <img src="docs/preview/tree-scatter.jpg" width="280"> |
+| <img src="https://raw.githubusercontent.com/xia3179679755-ui/particle-christmas-tree/main/docs/preview/tree-main.jpg" width="280"> | <img src="https://raw.githubusercontent.com/xia3179679755-ui/particle-christmas-tree/main/docs/preview/tree-scatter.jpg" width="280"> |
 
 | 查看照片 | 触控与按钮 |
 |:---:|:---:|
-| <img src="docs/preview/tree-focus.jpg" width="280"> | <img src="docs/preview/tree-ui.jpg" width="280"> |
+| <img src="https://raw.githubusercontent.com/xia3179679755-ui/particle-christmas-tree/main/docs/preview/tree-focus.jpg" width="280"> | <img src="https://raw.githubusercontent.com/xia3179679755-ui/particle-christmas-tree/main/docs/preview/tree-ui.jpg" width="280"> |
 
 <sub>430×932 手机视口实机截图</sub>
 
