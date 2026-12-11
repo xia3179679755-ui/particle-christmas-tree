@@ -1,21 +1,23 @@
-# 语言统计规则：GitHub linguist 按字节占比重排语言条。
+# GitHub linguist 语言统计规则
 #
-# 本仓库的核心是 C 编写的 WASM 仿真内核，因此让 C 成为主语言：
-# 单文件 HTML 应用体积大但不是主体，标为 vendored 移出统计；
-# 外壳脚本与构建脚本同样不计入。
+# 本仓库的核心资产是 C 编写的 WASM 仿真内核，因此让 C 成为主语言。
+# 单文件 HTML 应用（内嵌 CSS/GLSL/JS）与构建脚本不计入统计。
 
-# C 内核 —— 主语言
-src/kernel/*.c      linguist-language=C
+# 主语言：C 内核
+src/kernel/**/*.c       linguist-detectable=true
+src/kernel/**/*.h       linguist-detectable=true
 
-# 单文件应用（HTML 内含 CSS/GLSL/JS，作为一体化产物处理）
-src/app/index.html  linguist-vendored
+# 单文件应用：一体化产物，不计入
+src/app/index.html      linguist-detectable=false
 
-# 构建与测试脚本
-scripts/*.mjs       linguist-vendored
-scripts/*.py        linguist-vendored
-scripts/*.sh        linguist-vendored
+# 构建与测试脚本：不计入
+scripts/**              linguist-detectable=false
 
-# Rust 对照实现：保留统计，体现技术对比
-src/kernel-rust/*.rs linguist-language=Rust
+# Rust 对照实现：保留，体现技术对比
+src/kernel-rust/**/*.rs linguist-detectable=true
 
-# reindex 1796985859
+# vendor 下的 base64 文本与图片
+vendor/**               linguist-detectable=false
+docs/**                 linguist-detectable=false
+dist/**                 linguist-detectable=false
+android/**              linguist-detectable=false
