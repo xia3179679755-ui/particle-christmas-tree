@@ -1,0 +1,20 @@
+# 构建产物
+/build/
+/stage/
+/out/
+*.apk
+*.idsig
+*.jks
+*.keystore
+
+# 工具链缓存
+/node_modules/
+/target/
+/.zig-cache/
+/zig-out/
+
+# 本地覆盖
+.DS_Store
+Thumbs.db
+*.local.sh
+.env
