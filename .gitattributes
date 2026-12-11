@@ -1,25 +1,10 @@
-# GitHub Linguist 语言统计配置
+# GitHub Linguist 语言统计
 #
-# 目的：让语言条如实反映自有代码，只排除第三方资源与构建产物。
-#
-# 关键点：Linguist 会把「单文件内嵌大量 JS/CSS」的 HTML 判为
-# 自动生成文件而整体跳过。这里显式声明这几个 HTML 是手写源码，
-# 强制参与统计。
+# 只排除第三方资源与构建产物，自有源码全部如实统计。
+# 使用最简写法（不带 =true/false），避免解析歧义。
 
-# ---- 自有源码：显式参与统计 ----
-src/app/index.html     linguist-detectable=true linguist-generated=false linguist-vendored=false
-docs/app/index.html    linguist-detectable=true linguist-generated=false linguist-vendored=false
-docs/index.html        linguist-detectable=true linguist-generated=false linguist-vendored=false
-src/kernel/kernel.c    linguist-detectable=true linguist-generated=false
-src/kernel-rust/lib.rs linguist-detectable=true linguist-generated=false
-scripts/**             linguist-detectable=true linguist-generated=false
-android/**             linguist-detectable=true linguist-generated=false
-
-# ---- 第三方：不计入 ----
-docs/app/vendor/**     linguist-vendored
-docs/app/models/**     linguist-vendored
-dist/**                linguist-vendored
-
-# ---- 展示素材与构建产物：不计入 ----
-docs/preview/**        linguist-documentation
-vendor/*.b64           linguist-generated
+docs/app/vendor/**   linguist-vendored
+docs/app/models/**   linguist-vendored
+docs/preview/**      linguist-documentation
+dist/**              linguist-vendored
+vendor/*.b64         linguist-generated
